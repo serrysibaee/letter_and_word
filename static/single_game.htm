@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اللعبة الفردية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+    <div class="container text-center mt-5">
+        <h1 class="mb-2">اللعبة الفردية</h1>
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Table for the game -->
+                <table class="table table-bordered text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>صبيان</th>
+                            <th>بنات</th>
+                            <th>حيوان</th>
+                            <th>جماد</th>
+                            <th>بلاد</th>
+                            <th>طعام</th>
+                            <th>الحرف</th>
+                            <th>إرسال</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" class="form-control" id="boys"></td>
+                            <td><input type="text" class="form-control" id="girls"></td>
+                            <td><input type="text" class="form-control" id="animal"></td>
+                            <td><input type="text" class="form-control" id="object"></td>
+                            <td><input type="text" class="form-control" id="country"></td>
+                            <td><input type="text" class="form-control" id="food"></td>
+                            <td id="random-letter" class="fw-bold fs-4 text-primary"></td>
+                            <td><button class="btn btn-success" id="submit">إرسال</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="result" class="mt-4">
+                    <h3>النتيجة: <span id="score">0</span> نقطة</h3>
+                    <h4>إجابات الحاسوب:</h4>
+                    <p id="computer-answers"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // const arabicLetters = ["أ", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "هـ", "و", "ي"];
+        const arabicLetters = ["أ"];
+        const randomLetterElement = document.getElementById('random-letter');
+        const scoreElement = document.getElementById('score');
+        const computerAnswersElement = document.getElementById('computer-answers');
+
+        // Generate a random letter on page load
+        const randomLetter = arabicLetters[Math.floor(Math.random() * arabicLetters.length)];
+        randomLetterElement.textContent = randomLetter;
+
+        // Handle the Submit button
+        document.getElementById('submit').addEventListener('click', () => {
+            const userAnswers = {
+                boys: document.getElementById('boys').value.trim(),
+                girls: document.getElementById('girls').value.trim(),
+                animals: document.getElementById('animal').value.trim(),
+                objects: document.getElementById('object').value.trim(),
+                countries: document.getElementById('country').value.trim(),
+                food: document.getElementById('food').value.trim(),
+                letter: randomLetter
+            };
+
+            // Send the user's answers to the backend
+            fetch('/check-answers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userAnswers)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    // Update the results section
+                    scoreElement.textContent = data.score;
+                    computerAnswersElement.innerHTML = `
+                    صبيان: ${data.computer.boys}<br>
+                    بنات: ${data.computer.girls}<br>
+                    حيوان: ${data.computer.animals}<br>
+                    جماد: ${data.computer.objects}<br>
+                    بلاد: ${data.computer.countries}<br>
+                    طعام: ${data.computer.food}
+                `;
+                })
+                .catch(error => console.error('Error:', error));
+        });
+    </script>
+</body>
+
+</html>
