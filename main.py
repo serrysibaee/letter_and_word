@@ -66,12 +66,15 @@ async def check_answers(request: Request):
 # Route for Multiplayer Game
 @app.get("/multi-game", response_class=HTMLResponse)
 async def multi_game():
-    return """
-    <h1>لعبة جماعية</h1>
-    <p>صفحة اللعبة الجماعية قيد التطوير.</p>
-    """
+    with open("static/multi_game.htm", encoding="utf-8") as html_file:
+        return html_file.read()
 
-# Route for Dictionary
+
+# Route for Dictionary page
+@app.get("/dictionary-page", response_class=HTMLResponse)
+async def dictionary_page():
+    with open("static/dictionary.htm", encoding="utf-8") as html_file:
+        return html_file.read()
 
 
 # Load the dictionary.json file

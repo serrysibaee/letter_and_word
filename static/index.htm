@@ -4,34 +4,54 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لعبة كلمة وحرف</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
 </head>
-<body class="bg-light">
-    <div class="container text-center mt-5">
-        <h1 class="mb-4">لعبة كلمة وحرف</h1>
-        <div class="row justify-content-center">
-            <div class="col-md-6">
-                <button id="singleGame" class="btn btn-primary btn-lg w-100 mb-3">لعبة فردية</button>
-                <button id="multiGame" class="btn btn-success btn-lg w-100 mb-3">لعبة جماعية</button>
-                <button id="dictionary" class="btn btn-info btn-lg w-100">معجم الكلمات بالأقسام</button>
-            </div>
+<body>
+    <div class="page">
+        <header class="site-header">
+            <a href="/" class="logo">
+                <div class="logo-icon">ح</div>
+                <div class="logo-text">كلمة <span>وحرف</span></div>
+            </a>
+        </header>
+
+        <section class="hero">
+            <div class="hero-badge">🎮 لعبة عربية تفاعلية</div>
+            <h1>اختبر سرعة تفكيرك<br>في كلمة وحرف!</h1>
+            <p>اكتب كلمات تبدأ بحرف عشوائي في ست فئات مختلفة، ونافس الحاسوب لتحصل على أعلى نقاط.</p>
+        </section>
+
+        <div class="cards-grid">
+            <a href="/single-game" class="game-card card-single">
+                <div class="card-icon">👤</div>
+                <h2>لعبة فردية</h2>
+                <p>العب بمفردك ضد الحاسوب — املأ الفئات الست بأسرع ما يمكن!</p>
+                <span class="card-arrow">ابدأ اللعب ←</span>
+            </a>
+
+            <a href="/multi-game" class="game-card card-multi">
+                <div class="card-icon">👥</div>
+                <h2>لعبة جماعية</h2>
+                <p>تنافس مع أصدقائك في نفس الوقت — قريباً!</p>
+                <span class="card-arrow">اكتشف ←</span>
+            </a>
+
+            <a href="/dictionary-page" class="game-card card-dict">
+                <div class="card-icon">📖</div>
+                <h2>معجم الكلمات</h2>
+                <p>تصفّح آلاف الكلمات العربية مرتبة حسب الحرف والفئة.</p>
+                <span class="card-arrow">تصفّح المعجم ←</span>
+            </a>
+        </div>
+
+        <div class="rules-strip">
+            <h3>📋 قواعد اللعب</h3>
+            <ul class="rules-list">
+                <li><span class="rule-dot match"></span> 5 نقاط — إجابة مطابقة للحاسوب</li>
+                <li><span class="rule-dot unique"></span> 10 نقاط — إجابة مختلفة وصحيحة</li>
+                <li><span class="rule-dot empty"></span> 0 نقاط — حقل فارغ</li>
+            </ul>
         </div>
     </div>
-
-    <!-- Add JavaScript for interactivity -->
-    <script>
-        // Handle button clicks
-        document.getElementById('singleGame').addEventListener('click', () => {
-            window.location.href = '/single-game'; // Redirect to single game
-        });
-
-        document.getElementById('multiGame').addEventListener('click', () => {
-            window.location.href = '/multi-game'; // Redirect to multiplayer game
-        });
-
-        document.getElementById('dictionary').addEventListener('click', () => {
-            window.location.href = '/dictionary'; // Redirect to dictionary
-        });
-    </script>
 </body>
 </html>

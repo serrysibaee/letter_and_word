@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معجم الكلمات — كلمة وحرف</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="page">
+        <header class="site-header">
+            <a href="/" class="logo">
+                <div class="logo-icon">ح</div>
+                <div class="logo-text">كلمة <span>وحرف</span></div>
+            </a>
+            <a href="/" class="back-link">← الرئيسية</a>
+        </header>
+
+        <section class="hero">
+            <h1>معجم الكلمات</h1>
+            <p>جميع الكلمات المتاحة في اللعبة، مرتبة حسب الحرف والفئة</p>
+        </section>
+
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search" placeholder="ابحث عن كلمة...">
+        </div>
+
+        <div class="letter-tabs" id="letter-tabs"></div>
+
+        <div id="dict-content">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>جاري تحميل المعجم...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CAT_LABELS = {
+            boys:      '👦 أسماء صبيان',
+            girls:     '👧 أسماء بنات',
+            animals:   '🦁 حيوانات',
+            objects:   '🏺 جماد',
+            countries: '🌍 بلاد',
+            food:      '🍽️ طعام',
+        };
+
+        let dictionary = {};
+        let activeLetter = '';
+        let searchQuery = '';
+
+        const tabsEl    = document.getElementById('letter-tabs');
+        const contentEl = document.getElementById('dict-content');
+        const searchEl  = document.getElementById('search');
+
+        function renderTabs(letters) {
+            tabsEl.innerHTML = '';
+            letters.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'letter-tab' + (letter === activeLetter ? ' active' : '');
+                btn.textContent = letter;
+                btn.addEventListener('click', () => {
+                    activeLetter = letter;
+                    searchQuery = '';
+                    searchEl.value = '';
+                    renderTabs(letters);
+                    renderContent();
+                });
+                tabsEl.appendChild(btn);
+            });
+        }
+
+        function renderContent() {
+            if (!activeLetter || !dictionary[activeLetter]) return;
+
+            const letterData = dictionary[activeLetter];
+            const q = searchQuery.trim().toLowerCase();
+            let html = '';
+
+            for (const [cat, words] of Object.entries(letterData)) {
+                const filtered = q
+                    ? words.filter(w => w.includes(searchQuery.trim()))
+                    : words;
+
+                if (filtered.length === 0) continue;
+
+                html += `
+                    <details class="dict-section" open>
+                        <summary>${CAT_LABELS[cat] || cat} <span style="color:var(--text-muted);font-weight:400;font-size:0.85rem">(${filtered.length})</span></summary>
+                        <div class="dict-words">
+                            ${filtered.map(w => `<span class="word-chip">${w}</span>`).join('')}
+                        </div>
+                    </details>
+                `;
+            }
+
+            contentEl.innerHTML = html || '<div class="loading-state"><p>لا توجد نتائج</p></div>';
+        }
+
+        function renderSearchResults() {
+            const q = searchQuery.trim();
+            if (!q) {
+                renderContent();
+                return;
+            }
+
+            let html = '';
+            for (const [letter, cats] of Object.entries(dictionary)) {
+                let letterHtml = '';
+                for (const [cat, words] of Object.entries(cats)) {
+                    const filtered = words.filter(w => w.includes(q));
+                    if (filtered.length === 0) continue;
+                    letterHtml += `
+                        <details class="dict-section" open>
+                            <summary>${CAT_LABELS[cat] || cat} <span style="color:var(--text-muted);font-weight:400;font-size:0.85rem">(${filtered.length})</span></summary>
+                            <div class="dict-words">
+                                ${filtered.map(w => `<span class="word-chip">${w}</span>`).join('')}
+                            </div>
+                        </details>
+                    `;
+                }
+                if (letterHtml) {
+                    html += `<h3 style="margin:1.25rem 0 0.75rem;font-size:1.1rem;color:var(--accent)">حرف ${letter}</h3>${letterHtml}`;
+                }
+            }
+
+            tabsEl.innerHTML = '';
+            contentEl.innerHTML = html || '<div class="loading-state"><p>لا توجد نتائج لـ "' + q + '"</p></div>';
+        }
+
+        searchEl.addEventListener('input', () => {
+            searchQuery = searchEl.value;
+            if (searchQuery.trim()) {
+                renderSearchResults();
+            } else {
+                const letters = Object.keys(dictionary);
+                renderTabs(letters);
+                renderContent();
+            }
+        });
+
+        fetch('/dictionary')
+            .then(r => r.json())
+            .then(data => {
+                dictionary = data;
+                const letters = Object.keys(data);
+                activeLetter = letters[0];
+                renderTabs(letters);
+                renderContent();
+            })
+            .catch(() => {
+                contentEl.innerHTML = '<div class="loading-state"><p>تعذّر تحميل المعجم</p></div>';
+            });
+    </script>
+</body>
+</html>

@@ -1,100 +1,219 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اللعبة الفردية</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>اللعبة الفردية — كلمة وحرف</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
 </head>
+<body>
+    <div class="page">
+        <header class="site-header">
+            <a href="/" class="logo">
+                <div class="logo-icon">ح</div>
+                <div class="logo-text">كلمة <span>وحرف</span></div>
+            </a>
+            <a href="/" class="back-link">← الرئيسية</a>
+        </header>
 
-<body class="bg-light">
-    <div class="container text-center mt-5">
-        <h1 class="mb-2">اللعبة الفردية</h1>
-        <div class="row justify-content-center">
-            <div class="col-md-10">
-                <!-- Table for the game -->
-                <table class="table table-bordered text-center">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>صبيان</th>
-                            <th>بنات</th>
-                            <th>حيوان</th>
-                            <th>جماد</th>
-                            <th>بلاد</th>
-                            <th>طعام</th>
-                            <th>الحرف</th>
-                            <th>إرسال</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><input type="text" class="form-control" id="boys"></td>
-                            <td><input type="text" class="form-control" id="girls"></td>
-                            <td><input type="text" class="form-control" id="animal"></td>
-                            <td><input type="text" class="form-control" id="object"></td>
-                            <td><input type="text" class="form-control" id="country"></td>
-                            <td><input type="text" class="form-control" id="food"></td>
-                            <td id="random-letter" class="fw-bold fs-4 text-primary"></td>
-                            <td><button class="btn btn-success" id="submit">إرسال</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div id="result" class="mt-4">
-                    <h3>النتيجة: <span id="score">0</span> نقطة</h3>
-                    <h4>إجابات الحاسوب:</h4>
-                    <p id="computer-answers"></p>
+        <section class="hero">
+            <h1>اللعبة الفردية</h1>
+            <p>املأ جميع الفئات بكلمات تبدأ بالحرف المعروض</p>
+        </section>
+
+        <div class="letter-section">
+            <div class="letter-label">الحرف المختار</div>
+            <div class="letter-circle" id="random-letter">؟</div>
+        </div>
+
+        <form id="game-form">
+            <div class="categories-grid">
+                <div class="category-field">
+                    <label><span class="cat-icon">👦</span> أسماء صبيان</label>
+                    <input type="text" id="boys" placeholder="مثال: أحمد" autocomplete="off">
+                </div>
+                <div class="category-field">
+                    <label><span class="cat-icon">👧</span> أسماء بنات</label>
+                    <input type="text" id="girls" placeholder="مثال: أمل" autocomplete="off">
+                </div>
+                <div class="category-field">
+                    <label><span class="cat-icon">🦁</span> حيوان</label>
+                    <input type="text" id="animals" placeholder="مثال: أسد" autocomplete="off">
+                </div>
+                <div class="category-field">
+                    <label><span class="cat-icon">🏺</span> جماد</label>
+                    <input type="text" id="objects" placeholder="مثال: أريكة" autocomplete="off">
+                </div>
+                <div class="category-field">
+                    <label><span class="cat-icon">🌍</span> بلاد</label>
+                    <input type="text" id="countries" placeholder="مثال: ألمانيا" autocomplete="off">
+                </div>
+                <div class="category-field">
+                    <label><span class="cat-icon">🍽️</span> طعام</label>
+                    <input type="text" id="food" placeholder="مثال: أفوكادو" autocomplete="off">
                 </div>
             </div>
+
+            <div class="actions-row">
+                <button type="submit" class="btn-primary" id="submit">
+                    <span id="submit-text">إرسال الإجابات</span>
+                </button>
+                <button type="button" class="btn-secondary" id="new-round">حرف جديد</button>
+            </div>
+        </form>
+
+        <div class="results-panel" id="results">
+            <div class="score-display">
+                <div class="score-label">مجموع نقاطك</div>
+                <div class="score-number" id="score">0</div>
+                <div class="score-unit">نقطة</div>
+            </div>
+
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>الفئة</th>
+                        <th>إجابتك</th>
+                        <th>إجابة الحاسوب</th>
+                        <th>النقاط</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+            </table>
         </div>
     </div>
 
-    <!-- JavaScript -->
+    <div class="toast" id="toast"></div>
+
     <script>
-        const arabicLetters = ["أ", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "هـ", "و", "ي"];
-        // const arabicLetters = ["أ"];
-        const randomLetterElement = document.getElementById('random-letter');
-        const scoreElement = document.getElementById('score');
-        const computerAnswersElement = document.getElementById('computer-answers');
+        const CATEGORIES = [
+            { key: 'boys',      label: '👦 صبيان', icon: '👦' },
+            { key: 'girls',     label: '👧 بنات',  icon: '👧' },
+            { key: 'animals',   label: '🦁 حيوان', icon: '🦁' },
+            { key: 'objects',   label: '🏺 جماد',  icon: '🏺' },
+            { key: 'countries', label: '🌍 بلاد',  icon: '🌍' },
+            { key: 'food',      label: '🍽️ طعام', icon: '🍽️' },
+        ];
 
-        // Generate a random letter on page load
-        const randomLetter = arabicLetters[Math.floor(Math.random() * arabicLetters.length)];
-        randomLetterElement.textContent = randomLetter;
+        const ARABIC_LETTERS = [
+            "أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش",
+            "ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"
+        ];
 
-        // Handle the Submit button
-        document.getElementById('submit').addEventListener('click', () => {
-            const userAnswers = {
-                boys: document.getElementById('boys').value.trim(),
-                girls: document.getElementById('girls').value.trim(),
-                animals: document.getElementById('animal').value.trim(),
-                objects: document.getElementById('object').value.trim(),
-                countries: document.getElementById('country').value.trim(),
-                food: document.getElementById('food').value.trim(),
-                letter: randomLetter
-            };
+        let currentLetter = '';
 
-            // Send the user's answers to the backend
-            fetch('/check-answers', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(userAnswers)
-            })
-                .then(response => response.json())
-                .then(data => {
-                    // Update the results section
-                    scoreElement.textContent = data.score;
-                    computerAnswersElement.innerHTML = `
-                    صبيان: ${data.computer.boys}<br>
-                    بنات: ${data.computer.girls}<br>
-                    حيوان: ${data.computer.animals}<br>
-                    جماد: ${data.computer.objects}<br>
-                    بلاد: ${data.computer.countries}<br>
-                    طعام: ${data.computer.food}
+        const letterEl   = document.getElementById('random-letter');
+        const form       = document.getElementById('game-form');
+        const submitBtn  = document.getElementById('submit');
+        const submitText = document.getElementById('submit-text');
+        const resultsEl  = document.getElementById('results');
+        const scoreEl    = document.getElementById('score');
+        const resultsBody = document.getElementById('results-body');
+        const toastEl    = document.getElementById('toast');
+
+        function pickLetter() {
+            currentLetter = ARABIC_LETTERS[Math.floor(Math.random() * ARABIC_LETTERS.length)];
+            letterEl.textContent = currentLetter;
+            letterEl.style.animation = 'none';
+            letterEl.offsetHeight;
+            letterEl.style.animation = '';
+        }
+
+        function clearInputs() {
+            CATEGORIES.forEach(c => {
+                document.getElementById(c.key).value = '';
+            });
+            resultsEl.classList.remove('visible');
+        }
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 3500);
+        }
+
+        function scoreWord(user, computer) {
+            if (!user.trim()) return { pts: 0, type: 'empty' };
+            if (user.trim() === computer.trim()) return { pts: 5, type: 'match' };
+            return { pts: 10, type: 'unique' };
+        }
+
+        const BADGE = {
+            match:  '<span class="badge badge-match">+5 تطابق</span>',
+            unique: '<span class="badge badge-unique">+10 فريدة</span>',
+            empty:  '<span class="badge badge-empty">0 فارغ</span>',
+        };
+
+        function renderResults(data, userAnswers) {
+            scoreEl.textContent = data.score;
+            resultsBody.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const userVal = userAnswers[cat.key] || '—';
+                const compVal = data.computer[cat.key] || '—';
+                const { type } = scoreWord(userVal, compVal);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${cat.label}</td>
+                    <td>${userVal || '<span style="color:var(--empty)">—</span>'}</td>
+                    <td>${compVal}</td>
+                    <td>${BADGE[type]}</td>
                 `;
-                })
-                .catch(error => console.error('Error:', error));
+                resultsBody.appendChild(row);
+            });
+
+            resultsEl.classList.add('visible');
+            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitText.textContent = 'جاري التحقق...';
+
+            const userAnswers = { letter: currentLetter };
+            CATEGORIES.forEach(c => {
+                userAnswers[c.key] = document.getElementById(c.key).value.trim();
+            });
+
+            try {
+                const res = await fetch('/check-answers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userAnswers),
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.details || data.error);
+                renderResults(data, userAnswers);
+            } catch (err) {
+                showToast('حدث خطأ — حاول مرة أخرى');
+                console.error(err);
+            } finally {
+                submitBtn.disabled = false;
+                submitText.textContent = 'إرسال الإجابات';
+            }
         });
+
+        document.getElementById('new-round').addEventListener('click', () => {
+            pickLetter();
+            clearInputs();
+            document.getElementById('boys').focus();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                const inputs = [...document.querySelectorAll('.category-field input')];
+                const idx = inputs.indexOf(e.target);
+                if (idx < inputs.length - 1) {
+                    e.preventDefault();
+                    inputs[idx + 1].focus();
+                }
+            }
+        });
+
+        pickLetter();
+        document.getElementById('boys').focus();
     </script>
 </body>
-
 </html>
