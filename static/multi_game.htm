@@ -16,12 +16,365 @@
             <a href="/" class="back-link">← الرئيسية</a>
         </header>
 
-        <div class="coming-soon">
-            <div class="big-icon">👥</div>
-            <h2>اللعبة الجماعية</h2>
-            <p>قريباً ستتمكن من إنشاء غرفة والتنافس مع أصدقائك في الوقت الفعلي!</p>
-            <a href="/single-game" class="btn-primary">العب الفردية الآن</a>
+        <!-- ── Entry screen ── -->
+        <div id="screen-entry" class="screen active">
+            <section class="hero">
+                <h1>اللعبة الجماعية</h1>
+                <p>أنشئ غرفة أو انضم إلى غرفة موجودة للعب مع أصدقائك</p>
+            </section>
+
+            <div class="entry-cards">
+                <div class="entry-card">
+                    <h2>🏠 إنشاء غرفة</h2>
+                    <p>أنشئ غرفة جديدة وشارك الرمز مع أصدقائك</p>
+                    <div class="form-group">
+                        <label for="create-name">اسمك</label>
+                        <input type="text" id="create-name" placeholder="أدخل اسمك" maxlength="20">
+                    </div>
+                    <button class="btn-primary" id="btn-create">إنشاء غرفة</button>
+                </div>
+
+                <div class="entry-card">
+                    <h2>🚪 الانضمام لغرفة</h2>
+                    <p>أدخل رمز الغرفة التي شاركها معك صديقك</p>
+                    <div class="form-group">
+                        <label for="join-name">اسمك</label>
+                        <input type="text" id="join-name" placeholder="أدخل اسمك" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="join-code">رمز الغرفة</label>
+                        <input type="text" id="join-code" placeholder="مثال: AB12" maxlength="4"
+                               style="text-transform:uppercase; letter-spacing:0.2em; text-align:center;">
+                    </div>
+                    <button class="btn-primary" id="btn-join">انضم</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Lobby screen ── -->
+        <div id="screen-lobby" class="screen">
+            <section class="hero">
+                <h1>غرفة <span id="lobby-code" class="room-code-display" style="font-size:1.5rem;padding:0.3rem 1rem;"></span></h1>
+                <div class="connection-status">
+                    <span class="status-dot connected" id="conn-dot"></span>
+                    <span id="conn-text">متصل</span>
+                </div>
+            </section>
+
+            <div class="lobby-panel">
+                <span class="phase-badge phase-lobby" id="phase-badge">في انتظار اللاعبين</span>
+                <p style="color:var(--text-muted);font-size:0.95rem;">شارك الرمز مع أصدقائك للانضمام</p>
+                <div class="room-code-display" id="share-code"></div>
+
+                <ul class="players-list" id="players-list"></ul>
+
+                <div class="actions-row">
+                    <button class="btn-primary" id="btn-start" style="display:none;">بدء اللعبة</button>
+                    <button class="btn-secondary" id="btn-leave">مغادرة الغرفة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Playing screen ── -->
+        <div id="screen-playing" class="screen">
+            <section class="hero">
+                <h1>اللعب جارٍ!</h1>
+                <p>املأ جميع الفئات بكلمات تبدأ بالحرف المعروض</p>
+            </section>
+
+            <div class="letter-section">
+                <div class="letter-label">الحرف المختار</div>
+                <div class="letter-circle" id="game-letter">؟</div>
+            </div>
+
+            <form id="game-form">
+                <div class="categories-grid">
+                    <div class="category-field">
+                        <label><span class="cat-icon">👦</span> أسماء صبيان</label>
+                        <input type="text" id="boys" placeholder="مثال: أحمد" autocomplete="off">
+                    </div>
+                    <div class="category-field">
+                        <label><span class="cat-icon">👧</span> أسماء بنات</label>
+                        <input type="text" id="girls" placeholder="مثال: أمل" autocomplete="off">
+                    </div>
+                    <div class="category-field">
+                        <label><span class="cat-icon">🦁</span> حيوان</label>
+                        <input type="text" id="animals" placeholder="مثال: أسد" autocomplete="off">
+                    </div>
+                    <div class="category-field">
+                        <label><span class="cat-icon">🏺</span> جماد</label>
+                        <input type="text" id="objects" placeholder="مثال: أريكة" autocomplete="off">
+                    </div>
+                    <div class="category-field">
+                        <label><span class="cat-icon">🌍</span> بلاد</label>
+                        <input type="text" id="countries" placeholder="مثال: ألمانيا" autocomplete="off">
+                    </div>
+                    <div class="category-field">
+                        <label><span class="cat-icon">🍽️</span> طعام</label>
+                        <input type="text" id="food" placeholder="مثال: أفوكادو" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button type="submit" class="btn-primary" id="btn-submit">
+                        <span id="submit-text">إرسال الإجابات</span>
+                    </button>
+                </div>
+            </form>
+
+            <div style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:0.9rem;">
+                <span id="submit-status"></span>
+            </div>
+        </div>
+
+        <!-- ── Results screen ── -->
+        <div id="screen-results" class="screen">
+            <section class="hero">
+                <h1>نتائج الجولة</h1>
+                <p>الحرف كان: <strong id="result-letter" style="color:var(--accent);font-size:1.3rem;"></strong></p>
+            </section>
+
+            <div class="lobby-panel" style="max-width:700px;">
+                <span class="phase-badge phase-results">النتائج</span>
+                <div class="leaderboard" id="leaderboard"></div>
+
+                <div class="actions-row" style="margin-top:2rem;">
+                    <button class="btn-primary" id="btn-new-round" style="display:none;">جولة جديدة</button>
+                    <button class="btn-secondary" id="btn-leave-results">مغادرة الغرفة</button>
+                </div>
+            </div>
         </div>
     </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const CATEGORIES = ['boys', 'girls', 'animals', 'objects', 'countries', 'food'];
+        const CAT_LABELS = {
+            boys: '👦 صبيان', girls: '👧 بنات', animals: '🦁 حيوان',
+            objects: '🏺 جماد', countries: '🌍 بلاد', food: '🍽️ طعام',
+        };
+        const BADGE = {
+            unique: '<span class="badge badge-unique">+10 فريدة</span>',
+            duplicate: '<span class="badge badge-match">+5 مكررة</span>',
+            empty: '<span class="badge badge-empty">0 فارغ</span>',
+        };
+
+        let ws = null;
+        let playerId = sessionStorage.getItem('playerId') || crypto.randomUUID();
+        let roomCode = '';
+        let hostId = '';
+        let myName = '';
+        let currentPhase = 'lobby';
+        sessionStorage.setItem('playerId', playerId);
+
+        const screens = {
+            entry: document.getElementById('screen-entry'),
+            lobby: document.getElementById('screen-lobby'),
+            playing: document.getElementById('screen-playing'),
+            results: document.getElementById('screen-results'),
+        };
+
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[name].classList.add('active');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        function wsUrl(code) {
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            return `${proto}//${location.host}/ws/${code}`;
+        }
+
+        function connectWS(code) {
+            if (ws) ws.close();
+            ws = new WebSocket(wsUrl(code));
+
+            ws.onopen = () => {
+                ws.send(JSON.stringify({ type: 'join', player_id: playerId, name: myName }));
+            };
+
+            ws.onmessage = (e) => {
+                const data = JSON.parse(e.data);
+                handleMessage(data);
+            };
+
+            ws.onclose = () => {
+                document.getElementById('conn-dot').classList.remove('connected');
+                document.getElementById('conn-text').textContent = 'انقطع الاتصال';
+            };
+        }
+
+        function handleMessage(data) {
+            if (data.type === 'error') {
+                showToast(data.message);
+                return;
+            }
+
+            if (data.type === 'joined' || data.type === 'room_state') {
+                roomCode = data.code;
+                hostId = data.host_id;
+                currentPhase = data.phase;
+                updateLobby(data);
+
+                if (data.phase === 'lobby') showScreen('lobby');
+                else if (data.phase === 'playing') {
+                    showScreen('playing');
+                    document.getElementById('game-letter').textContent = data.letter;
+                    updateSubmitStatus(data);
+                }
+                else if (data.phase === 'results') showScreen('results');
+            }
+
+            if (data.type === 'results') {
+                document.getElementById('result-letter').textContent = data.letter;
+                renderLeaderboard(data.leaderboard);
+                showScreen('results');
+                document.getElementById('btn-new-round').style.display =
+                    playerId === hostId ? 'inline-flex' : 'none';
+            }
+        }
+
+        function updateLobby(data) {
+            document.getElementById('lobby-code').textContent = data.code;
+            document.getElementById('share-code').textContent = data.code;
+
+            const list = document.getElementById('players-list');
+            list.innerHTML = data.players.map(p => {
+                const isHost = p.id === data.host_id;
+                const badge = isHost
+                    ? '<span class="host-badge">المضيف</span>'
+                    : (data.phase === 'playing'
+                        ? (p.submitted
+                            ? '<span class="submitted-badge">أرسل ✓</span>'
+                            : '<span class="waiting-badge">يلعب...</span>')
+                        : '');
+                return `<li><span>${p.name}</span>${badge}</li>`;
+            }).join('');
+
+            const isHost = playerId === data.host_id;
+            document.getElementById('btn-start').style.display =
+                (isHost && data.phase === 'lobby') ? 'inline-flex' : 'none';
+        }
+
+        function updateSubmitStatus(data) {
+            const me = data.players.find(p => p.id === playerId);
+            const submitted = data.players.filter(p => p.submitted).length;
+            const total = data.players.length;
+            const statusEl = document.getElementById('submit-status');
+            const btn = document.getElementById('btn-submit');
+
+            if (me && me.submitted) {
+                statusEl.textContent = `أرسلت إجاباتك — في انتظار ${total - submitted} لاعب`;
+                btn.disabled = true;
+                document.getElementById('submit-text').textContent = 'تم الإرسال ✓';
+            } else {
+                statusEl.textContent = `${submitted} / ${total} أرسلوا إجاباتهم`;
+            }
+        }
+
+        function renderLeaderboard(leaderboard) {
+            const el = document.getElementById('leaderboard');
+            el.innerHTML = leaderboard.map((entry, i) => {
+                const rank = i + 1;
+                const medals = ['🥇', '🥈', '🥉'];
+                const rankDisplay = rank <= 3 ? medals[rank - 1] : rank;
+
+                const rows = Object.entries(entry.breakdown).map(([cat, info]) =>
+                    `<tr>
+                        <td>${CAT_LABELS[cat]}</td>
+                        <td>${info.word || '—'}</td>
+                        <td>${BADGE[info.type]}</td>
+                    </tr>`
+                ).join('');
+
+                return `
+                    <div class="leaderboard-item ${rank === 1 ? 'rank-1' : ''}">
+                        <div class="rank-num">${rankDisplay}</div>
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">${entry.name}${entry.id === playerId ? ' (أنت)' : ''}</div>
+                            <table class="results-table" style="margin-top:0.5rem;">
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>
+                        <div class="leaderboard-score">${entry.score}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        async function createRoom() {
+            myName = document.getElementById('create-name').value.trim();
+            if (!myName) return showToast('أدخل اسمك أولاً');
+
+            try {
+                const res = await fetch('/api/rooms', { method: 'POST' });
+                const { code } = await res.json();
+                roomCode = code;
+                connectWS(code);
+                showScreen('lobby');
+                document.getElementById('lobby-code').textContent = code;
+                document.getElementById('share-code').textContent = code;
+            } catch {
+                showToast('تعذّر إنشاء الغرفة');
+            }
+        }
+
+        function joinRoom() {
+            myName = document.getElementById('join-name').value.trim();
+            const code = document.getElementById('join-code').value.trim().toUpperCase();
+            if (!myName) return showToast('أدخل اسمك أولاً');
+            if (code.length !== 4) return showToast('رمز الغرفة يجب أن يكون 4 أحرف');
+
+            roomCode = code;
+            connectWS(code);
+        }
+
+        function leaveRoom() {
+            if (ws) ws.close();
+            ws = null;
+            roomCode = '';
+            showScreen('entry');
+        }
+
+        document.getElementById('btn-create').addEventListener('click', createRoom);
+        document.getElementById('btn-join').addEventListener('click', joinRoom);
+        document.getElementById('btn-start').addEventListener('click', () => {
+            ws.send(JSON.stringify({ type: 'start' }));
+        });
+        document.getElementById('btn-leave').addEventListener('click', leaveRoom);
+        document.getElementById('btn-leave-results').addEventListener('click', leaveRoom);
+        document.getElementById('btn-new-round').addEventListener('click', () => {
+            ws.send(JSON.stringify({ type: 'new_round' }));
+            CATEGORIES.forEach(c => document.getElementById(c).value = '');
+            document.getElementById('btn-submit').disabled = false;
+            document.getElementById('submit-text').textContent = 'إرسال الإجابات';
+        });
+
+        document.getElementById('game-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const answers = {};
+            CATEGORIES.forEach(c => {
+                answers[c] = document.getElementById(c).value.trim();
+            });
+            ws.send(JSON.stringify({ type: 'submit', answers }));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT' && currentPhase === 'playing') {
+                const inputs = [...document.querySelectorAll('#screen-playing .category-field input')];
+                const idx = inputs.indexOf(e.target);
+                if (idx < inputs.length - 1) {
+                    e.preventDefault();
+                    inputs[idx + 1].focus();
+                }
+            }
+        });
+    </script>
 </body>
 </html>
