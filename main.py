@@ -18,6 +18,11 @@ def read_page(filename: str) -> str:
     return (static_folder / filename).read_text(encoding="utf-8")
 
 
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home():
     return read_page("index.htm")
